@@ -1,0 +1,10 @@
+openai
+groq
+pandas
+numpy
+scikit-learn
+statsmodels
+python-dotenv
+streamlit
+garak
+deepteam
