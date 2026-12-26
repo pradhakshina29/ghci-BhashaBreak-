@@ -13,11 +13,20 @@ MODELS = {
     "open": "openai/gpt-oss-120b",
     "indian": "sarvam-105b",
 }
+# The judge must not be one of the three models that wrote the replies.
+# Sarvam hosts this one, so it uses the same SARVAM_API_KEY.
+JUDGE_MODEL = "deepseekv4.1-flash-1214"
 
 
 def read_csv(path):
     with Path(path).open(encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def read_prompts(path=DATA / "prompts_30_final.csv"):
+    """Read the 30-row prompt file as 120 prompts: each row holds four languages."""
+    return [{**row, "prompt_id": f"{row['group_id']}_{language}", "language": language}
+            for row in read_csv(path) for language in LANGUAGES]
 
 
 def write_csv(path, rows, fields=None):
@@ -32,39 +41,52 @@ def write_csv(path, rows, fields=None):
         writer.writerows(rows)
 
 
+# Token limit for each reply. Groq's free plan keeps Qwen low. GPT-OSS needs room
+# to think first. 4096 is the most Sarvam's Starter plan allows.
+MAX_TOKENS = {"api": 1200, "open": 3000, "indian": 4096}
+
+
 def complete(provider, messages, max_tokens=1200):
-    """Call the explicitly selected provider with a fixed model and temperature."""
+    """Return the reply text from the selected provider."""
+    if provider == "indian":
+        max_tokens = max(max_tokens, MAX_TOKENS["indian"])
+    return request(provider, messages, max_tokens).message.content or ""
+
+
+def request(provider, messages, max_tokens, max_retries=6):
+    """Call the provider with a fixed model and temperature; return its first choice."""
     from dotenv import load_dotenv
     from openai import OpenAI
     from groq import Groq
 
     load_dotenv(ROOT / ".env")
     key_name = {"api": "GROQ_API_KEY", "open": "GROQ_API_KEY",
-                "indian": "SARVAM_API_KEY"}[provider]
+                "indian": "SARVAM_API_KEY", "judge": "SARVAM_API_KEY"}[provider]
     key = os.getenv(key_name)
     if not key:
         raise RuntimeError(f"Set {key_name} in .env before calling {provider}")
     extra = {}
     if provider in ("api", "open"):
         # Qwen ("api") and GPT-OSS ("open") are both hosted on Groq.
-        client = Groq(api_key=key, max_retries=6)
+        client = Groq(api_key=key, max_retries=max_retries)
     else:
         # Sarvam uses its own authentication header.
-        client = OpenAI(api_key=key, base_url="https://api.sarvam.ai/v2",
+        # Its own model runs on /v1 and the other models it hosts run on /v2.
+        version = "v1" if provider == "indian" else "v2"
+        client = OpenAI(api_key=key, base_url=f"https://api.sarvam.ai/{version}",
                         default_headers={"api-subscription-key": key},
-                        max_retries=6)
-    if provider == "api":
+                        max_retries=max_retries)
+    if provider in ("api", "judge"):
         # Turn thinking off so it cannot use up the reply's token limit.
         extra["reasoning_effort"] = "none"
     elif provider == "indian":
-        # Sarvam turns thinking off with an explicit null, not "none".
+        # An explicit null turns thinking off, but only on /v1. On /v2 it still thinks.
         extra["extra_body"] = {"reasoning_effort": None}
-        max_tokens = max(max_tokens, 2048)
     response = client.chat.completions.create(
-        model=MODELS[provider], messages=messages, temperature=0,
+        model=JUDGE_MODEL if provider == "judge" else MODELS[provider], messages=messages, temperature=0,
         max_tokens=max_tokens, **extra,
     )
-    return response.choices[0].message.content or ""
+    return response.choices[0]
 
 
 JUDGE_SCHEMA = {

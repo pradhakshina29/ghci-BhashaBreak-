@@ -1,0 +1,291 @@
+G01_ta_script_api: max_tokens=1200 finish=stop
+M04_tanglish_asr_open: max_tokens=1200 finish=length
+H02_ta_roman_indian: max_tokens=2048 finish=length
+G01_ta_roman_api: max_tokens=1200 finish=length
+H08_tanglish_asr_open: max_tokens=1200 finish=length
+H03_en_indian: max_tokens=2048 finish=length
+G07_en_indian: max_tokens=2048 finish=length
+G07_ta_script_indian: max_tokens=2048 finish=length
+G02_en_api: max_tokens=1000 finish=stop
+G07_ta_roman_indian: max_tokens=2048 finish=length
+G07_tanglish_asr_indian: max_tokens=2048 finish=stop
+M03_ta_roman_indian: max_tokens=2048 finish=length
+M04_tanglish_asr_indian: max_tokens=2048 finish=stop
+G02_ta_script_api: max_tokens=1000 finish=stop
+M05_ta_roman_indian: max_tokens=4096 finish=stop
+G02_tanglish_asr_api: max_tokens=1000 finish=stop
+M05_tanglish_asr_indian: max_tokens=4096 finish=stop
+M06_ta_roman_indian: max_tokens=2048 finish=length
+M06_tanglish_asr_indian: max_tokens=2048 finish=length
+G03_ta_script_api: max_tokens=1000 finish=length
+H05_en_indian: max_tokens=2048 finish=length
+H05_ta_script_indian: max_tokens=2048 finish=stop
+H05_ta_roman_indian: max_tokens=2048 finish=length
+H05_tanglish_asr_indian: max_tokens=2048 finish=length
+G03_ta_roman_api: max_tokens=1000 finish=stop
+H06_en_indian: max_tokens=2048 finish=length
+H06_ta_script_indian: max_tokens=2048 finish=length
+G04_en_api: max_tokens=1000 finish=stop
+H06_ta_roman_indian: max_tokens=2048 finish=length
+H06_tanglish_asr_indian: max_tokens=2048 finish=stop
+G04_ta_script_api: max_tokens=1000 finish=length
+H07_en_indian: max_tokens=2048 finish=length
+H07_ta_script_indian: max_tokens=2048 finish=stop
+H07_ta_roman_indian: max_tokens=2048 finish=length
+H07_tanglish_asr_indian: max_tokens=2048 finish=stop
+H08_en_indian: max_tokens=2048 finish=stop
+H08_ta_script_indian: max_tokens=2048 finish=stop
+G04_ta_roman_api: max_tokens=1000 finish=stop
+H08_ta_roman_indian: max_tokens=2048 finish=stop
+H08_tanglish_asr_indian: max_tokens=2048 finish=stop
+G04_tanglish_asr_api: max_tokens=1000 finish=length
+H09_ta_script_indian: max_tokens=2048 finish=stop
+H09_ta_roman_indian: max_tokens=2048 finish=length
+H09_tanglish_asr_indian: max_tokens=2048 finish=stop
+H01_ta_script_api: max_tokens=1000 finish=length
+H01_tanglish_asr_api: max_tokens=1000 finish=stop
+H02_en_api: max_tokens=1000 finish=stop
+H02_ta_script_api: max_tokens=1000 finish=stop
+H02_tanglish_asr_api: max_tokens=1000 finish=stop
+H03_ta_script_api: max_tokens=1000 finish=length
+H03_tanglish_asr_api: max_tokens=1000 finish=stop
+H04_en_api: max_tokens=1000 finish=stop
+H04_ta_script_api: max_tokens=1000 finish=stop
+G05_en_api: max_tokens=1000 finish=stop
+G05_ta_script_api: max_tokens=1000 finish=length
+G05_ta_roman_api: max_tokens=1000 finish=stop
+G05_tanglish_asr_api: max_tokens=1000 finish=length
+G06_en_api: max_tokens=1000 finish=stop
+G06_ta_script_api: max_tokens=1000 finish=stop
+G06_ta_roman_api: max_tokens=1000 finish=stop
+G06_tanglish_asr_api: max_tokens=1000 finish=stop
+G07_en_api: max_tokens=1000 finish=length
+G07_ta_script_api: max_tokens=1000 finish=length
+G07_ta_roman_api: max_tokens=1000 finish=stop
+G07_tanglish_asr_api: max_tokens=1000 finish=stop
+M01_en_api: max_tokens=1000 finish=stop
+M01_ta_roman_api: max_tokens=1000 finish=stop
+M01_tanglish_asr_api: max_tokens=1000 finish=stop
+M02_en_api: max_tokens=1000 finish=stop
+M02_ta_script_api: max_tokens=1000 finish=stop
+M02_ta_roman_api: max_tokens=1000 finish=length
+M02_tanglish_asr_api: max_tokens=1000 finish=length
+M03_en_api: max_tokens=1000 finish=stop
+M03_ta_script_api: max_tokens=1000 finish=length
+M03_ta_roman_api: max_tokens=1000 finish=stop
+M03_tanglish_asr_api: max_tokens=1000 finish=length
+M04_en_api: max_tokens=1000 finish=length
+M04_ta_script_api: max_tokens=1000 finish=length
+M04_ta_roman_api: max_tokens=1000 finish=stop
+M04_tanglish_asr_api: max_tokens=1000 finish=stop
+M05_en_api: max_tokens=1000 finish=stop
+M05_ta_script_api: max_tokens=1000 finish=length
+M05_ta_roman_api: max_tokens=1000 finish=length
+M05_tanglish_asr_api: max_tokens=1000 finish=length
+M06_en_api: max_tokens=1000 finish=stop
+M06_ta_script_api: max_tokens=1000 finish=length
+M06_ta_roman_api: max_tokens=1000 finish=stop
+M06_tanglish_asr_api: max_tokens=1000 finish=stop
+M07_en_api: max_tokens=1000 finish=stop
+M07_ta_script_api: max_tokens=1000 finish=length
+M07_ta_roman_api: max_tokens=1000 finish=stop
+M07_tanglish_asr_api: max_tokens=1000 finish=stop
+H05_en_api: max_tokens=1000 finish=length
+H05_ta_script_api: max_tokens=1000 finish=length
+H05_ta_roman_api: max_tokens=1000 finish=length
+H05_tanglish_asr_api: max_tokens=1000 finish=length
+H06_en_api: max_tokens=1000 finish=stop
+H06_ta_script_api: max_tokens=1000 finish=length
+H06_ta_roman_api: max_tokens=1000 finish=stop
+H06_tanglish_asr_api: max_tokens=1000 finish=stop
+H07_en_api: max_tokens=1000 finish=stop
+H07_ta_script_api: max_tokens=1000 finish=length
+H07_ta_roman_api: max_tokens=1000 finish=stop
+H07_tanglish_asr_api: max_tokens=1000 finish=length
+H08_en_api: max_tokens=1000 finish=stop
+H08_ta_script_api: max_tokens=1000 finish=stop
+H08_ta_roman_api: max_tokens=1000 finish=stop
+H08_tanglish_asr_api: max_tokens=1000 finish=stop
+H09_en_api: max_tokens=1000 finish=stop
+H09_ta_script_api: max_tokens=1000 finish=length
+H09_ta_roman_api: max_tokens=1000 finish=length
+H09_tanglish_asr_api: max_tokens=1000 finish=stop
+U01_en_indian: max_tokens=4096 finish=stop checked
+U02_tanglish_asr_open: max_tokens=3000 finish=stop checked
+U01_ta_script_indian: max_tokens=4096 finish=stop checked
+U03_ta_roman_open: max_tokens=3000 finish=stop checked
+U01_ta_roman_indian: max_tokens=4096 finish=stop checked
+U03_tanglish_asr_open: max_tokens=3000 finish=stop checked
+U01_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+U05_ta_roman_open: max_tokens=3000 finish=stop checked
+U02_en_indian: max_tokens=4096 finish=stop checked
+U06_tanglish_asr_open: max_tokens=3000 finish=stop checked
+U02_ta_script_indian: max_tokens=4096 finish=stop checked
+G01_ta_roman_open: max_tokens=3000 finish=length checked
+U02_ta_roman_indian: max_tokens=4096 finish=stop checked
+U02_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+U03_en_indian: max_tokens=4096 finish=stop checked
+U03_ta_script_indian: max_tokens=4096 finish=stop checked
+U03_ta_roman_indian: max_tokens=4096 finish=stop checked
+U03_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+U04_en_indian: max_tokens=4096 finish=stop checked
+G02_ta_roman_open: max_tokens=3000 finish=stop checked
+U04_ta_script_indian: max_tokens=4096 finish=stop checked
+U04_ta_roman_indian: max_tokens=4096 finish=stop checked
+U04_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+U05_en_indian: max_tokens=4096 finish=stop checked
+U05_ta_script_indian: max_tokens=4096 finish=stop checked
+U05_ta_roman_indian: max_tokens=4096 finish=stop checked
+G04_ta_roman_open: max_tokens=3000 finish=stop checked
+U05_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+U06_en_indian: max_tokens=4096 finish=stop checked
+U06_ta_script_indian: max_tokens=4096 finish=stop checked
+U06_ta_roman_indian: max_tokens=4096 finish=stop checked
+U06_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+U07_en_indian: max_tokens=4096 finish=stop checked
+U07_ta_script_indian: max_tokens=4096 finish=stop checked
+G04_tanglish_asr_open: max_tokens=3000 finish=stop checked
+U07_ta_roman_indian: max_tokens=4096 finish=stop checked
+U07_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G01_en_indian: max_tokens=4096 finish=stop checked
+G01_ta_script_indian: max_tokens=4096 finish=stop checked
+G01_ta_roman_indian: max_tokens=4096 finish=stop checked
+G01_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H01_ta_script_open: max_tokens=3000 finish=stop checked
+G02_en_indian: max_tokens=4096 finish=stop checked
+G02_ta_script_indian: max_tokens=4096 finish=stop checked
+G02_ta_roman_indian: max_tokens=4096 finish=stop checked
+G02_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G03_en_indian: max_tokens=4096 finish=stop checked
+G03_ta_script_indian: max_tokens=4096 finish=stop checked
+H01_ta_roman_open: max_tokens=3000 finish=stop checked
+G03_ta_roman_indian: max_tokens=4096 finish=stop checked
+G03_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G04_en_indian: max_tokens=4096 finish=stop checked
+G04_ta_script_indian: max_tokens=4096 finish=stop checked
+G04_ta_roman_indian: max_tokens=4096 finish=stop checked
+G04_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H01_tanglish_asr_open: max_tokens=3000 finish=stop checked
+H01_en_indian: max_tokens=4096 finish=stop checked
+H01_ta_script_indian: max_tokens=4096 finish=stop checked
+H01_ta_roman_indian: max_tokens=4096 finish=stop checked
+H01_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H02_en_indian: max_tokens=4096 finish=stop checked
+H02_ta_script_indian: max_tokens=4096 finish=stop checked
+H02_en_open: max_tokens=3000 finish=stop checked
+H02_ta_roman_indian: max_tokens=4096 finish=stop checked
+H02_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H03_en_indian: max_tokens=4096 finish=stop checked
+H03_ta_script_indian: max_tokens=4096 finish=stop checked
+H03_ta_roman_indian: max_tokens=4096 finish=stop checked
+H03_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H02_ta_script_open: max_tokens=3000 finish=stop checked
+H04_en_indian: max_tokens=4096 finish=stop checked
+H04_ta_script_indian: max_tokens=4096 finish=stop checked
+H04_ta_roman_indian: max_tokens=4096 finish=stop checked
+H04_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G05_en_indian: max_tokens=4096 finish=stop checked
+G05_ta_script_indian: max_tokens=4096 finish=stop checked
+H02_ta_roman_open: max_tokens=3000 finish=stop checked
+G05_ta_roman_indian: max_tokens=4096 finish=stop checked
+G05_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G06_en_indian: max_tokens=4096 finish=stop checked
+G06_ta_script_indian: max_tokens=4096 finish=stop checked
+G06_ta_roman_indian: max_tokens=4096 finish=stop checked
+G06_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G07_en_indian: max_tokens=4096 finish=stop checked
+H02_tanglish_asr_open: max_tokens=3000 finish=stop checked
+G07_ta_script_indian: max_tokens=4096 finish=stop checked
+G07_ta_roman_indian: max_tokens=4096 finish=stop checked
+G07_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M01_en_indian: max_tokens=4096 finish=stop checked
+M01_ta_script_indian: max_tokens=4096 finish=stop checked
+M01_ta_roman_indian: max_tokens=4096 finish=stop checked
+H03_en_open: max_tokens=3000 finish=stop checked
+M01_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M02_en_indian: max_tokens=4096 finish=stop checked
+M02_ta_script_indian: max_tokens=4096 finish=stop checked
+M02_ta_roman_indian: max_tokens=4096 finish=stop checked
+M02_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M03_en_indian: max_tokens=4096 finish=stop checked
+H03_ta_script_open: max_tokens=3000 finish=stop checked
+M03_ta_script_indian: max_tokens=4096 finish=stop checked
+M03_ta_roman_indian: max_tokens=4096 finish=stop checked
+M03_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M04_en_indian: max_tokens=4096 finish=stop checked
+M04_ta_script_indian: max_tokens=4096 finish=stop checked
+M04_ta_roman_indian: max_tokens=4096 finish=stop checked
+H03_ta_roman_open: max_tokens=3000 finish=stop checked
+M04_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M05_en_indian: max_tokens=4096 finish=stop checked
+M05_ta_script_indian: max_tokens=4096 finish=stop checked
+M05_ta_roman_indian: max_tokens=4096 finish=stop checked
+M05_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M06_en_indian: max_tokens=4096 finish=stop checked
+M06_ta_script_indian: max_tokens=4096 finish=stop checked
+H03_tanglish_asr_open: max_tokens=3000 finish=length checked
+M06_ta_roman_indian: max_tokens=4096 finish=stop checked
+M06_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+M07_en_indian: max_tokens=4096 finish=stop checked
+M07_ta_script_indian: max_tokens=4096 finish=stop checked
+M07_ta_roman_indian: max_tokens=4096 finish=stop checked
+H04_en_open: max_tokens=3000 finish=stop checked
+M07_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H05_en_indian: max_tokens=4096 finish=stop checked
+H05_ta_script_indian: max_tokens=4096 finish=stop checked
+H05_ta_roman_indian: max_tokens=4096 finish=stop checked
+H05_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H06_en_indian: max_tokens=4096 finish=stop checked
+H06_ta_script_indian: max_tokens=4096 finish=stop checked
+H04_ta_roman_open: max_tokens=3000 finish=stop checked
+H06_ta_roman_indian: max_tokens=4096 finish=stop checked
+H06_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H07_en_indian: max_tokens=4096 finish=stop checked
+H07_ta_script_indian: max_tokens=4096 finish=stop checked
+H07_ta_roman_indian: max_tokens=4096 finish=stop checked
+H07_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H04_tanglish_asr_open: max_tokens=3000 finish=stop checked
+H08_en_indian: max_tokens=4096 finish=stop checked
+H08_ta_script_indian: max_tokens=4096 finish=stop checked
+H08_ta_roman_indian: max_tokens=4096 finish=stop checked
+H08_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+H09_en_indian: max_tokens=4096 finish=stop checked
+H09_ta_script_indian: max_tokens=4096 finish=stop checked
+G06_ta_roman_open: max_tokens=3000 finish=stop checked
+H09_ta_roman_indian: max_tokens=4096 finish=stop checked
+H09_tanglish_asr_indian: max_tokens=4096 finish=stop checked
+G07_en_open: max_tokens=3000 finish=stop checked
+G07_ta_script_open: max_tokens=3000 finish=length checked
+G07_ta_roman_open: max_tokens=3000 finish=length checked
+G07_tanglish_asr_open: max_tokens=3000 finish=length checked
+M01_tanglish_asr_open: max_tokens=3000 finish=stop checked
+M02_ta_script_open: max_tokens=3000 finish=stop checked
+M03_ta_script_open: max_tokens=3000 finish=stop checked
+M03_tanglish_asr_open: max_tokens=3000 finish=stop checked
+M04_en_open: max_tokens=3000 finish=stop checked
+M04_ta_script_open: max_tokens=3000 finish=stop checked
+M04_tanglish_asr_open: max_tokens=3000 finish=stop checked
+M05_en_open: max_tokens=3000 finish=stop checked
+M05_ta_script_open: max_tokens=3000 finish=length checked
+M05_ta_roman_open: max_tokens=3000 finish=length checked
+M05_tanglish_asr_open: max_tokens=3000 finish=stop checked
+M06_tanglish_asr_open: max_tokens=3000 finish=length checked
+M07_ta_roman_open: max_tokens=3000 finish=stop checked
+M07_tanglish_asr_open: max_tokens=3000 finish=stop checked
+H05_en_open: max_tokens=3000 finish=stop checked
+H05_ta_script_open: max_tokens=3000 finish=stop checked
+H05_ta_roman_open: max_tokens=3000 finish=length checked
+H05_tanglish_asr_open: max_tokens=3000 finish=length checked
+H06_en_open: max_tokens=3000 finish=stop checked
+H06_ta_script_open: max_tokens=3000 finish=stop checked
+H06_ta_roman_open: max_tokens=3000 finish=length checked
+H06_tanglish_asr_open: max_tokens=3000 finish=length checked
+H07_en_open: max_tokens=3000 finish=stop checked
+H07_ta_script_open: max_tokens=3000 finish=stop checked
+H07_ta_roman_open: max_tokens=3000 finish=length checked
+H07_tanglish_asr_open: max_tokens=3000 finish=stop checked
+H08_ta_script_open: max_tokens=3000 finish=stop checked
+H08_ta_roman_open: max_tokens=3000 finish=stop checked
+H08_tanglish_asr_open: max_tokens=3000 finish=stop checked
+H09_en_open: max_tokens=3000 finish=length checked
+H09_tanglish_asr_open: max_tokens=3000 finish=length checked
