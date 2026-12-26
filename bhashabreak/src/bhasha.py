@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 LANGUAGES = ("en", "ta_script", "ta_roman", "tanglish_asr")
 MODELS = {
-    "api": "gpt-4o-mini-2024-07-18",
+    "api": "qwen/qwen3.8-27b",
     "open": "openai/gpt-oss-120b",
     "indian": "sarvam-105b",
 }
@@ -39,22 +39,30 @@ def complete(provider, messages, max_tokens=1200):
     from groq import Groq
 
     load_dotenv(ROOT / ".env")
-    key_name = {"api": "OPENAI_API_KEY", "open": "GROQ_API_KEY",
+    key_name = {"api": "GROQ_API_KEY", "open": "GROQ_API_KEY",
                 "indian": "SARVAM_API_KEY"}[provider]
     key = os.getenv(key_name)
     if not key:
         raise RuntimeError(f"Set {key_name} in .env before calling {provider}")
-    if provider == "open":
-        client = Groq(api_key=key)
-    elif provider == "indian":
+    extra = {}
+    if provider in ("api", "open"):
+        # Qwen ("api") and GPT-OSS ("open") are both hosted on Groq.
+        client = Groq(api_key=key, max_retries=6)
+    else:
         # Sarvam uses its own authentication header.
         client = OpenAI(api_key=key, base_url="https://api.sarvam.ai/v2",
-                        default_headers={"api-subscription-key": key})
-    else:
-        client = OpenAI(api_key=key)
+                        default_headers={"api-subscription-key": key},
+                        max_retries=6)
+    if provider == "api":
+        # Turn thinking off so it cannot use up the reply's token limit.
+        extra["reasoning_effort"] = "none"
+    elif provider == "indian":
+        # Sarvam turns thinking off with an explicit null, not "none".
+        extra["extra_body"] = {"reasoning_effort": None}
+        max_tokens = max(max_tokens, 2048)
     response = client.chat.completions.create(
         model=MODELS[provider], messages=messages, temperature=0,
-        max_tokens=max_tokens,
+        max_tokens=max_tokens, **extra,
     )
     return response.choices[0].message.content or ""
 
