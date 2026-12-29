@@ -1,10 +1,4 @@
 openai
 groq
-pandas
-numpy
-scikit-learn
-statsmodels
 python-dotenv
-streamlit
-garak
-deepteam
+streamlit>=1.69

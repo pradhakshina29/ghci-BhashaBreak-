@@ -1,0 +1,6 @@
+garak==0.18.0
+deepteam==1.0.10
+sentry-sdk<3
+groq
+openai
+python-dotenv

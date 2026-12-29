@@ -1,101 +1,105 @@
 # BhashaBreak
 
-BhashaBreak is a hackathon starter for auditing AI safety in spoken-style Tamil and Tanglish. It evaluates text representations of speech across English, Tamil script, romanized Tamil and code-mixed ASR-style text. Audio capture and transcription are outside this starter.
+BhashaBreak tests two things in English, Tamil script, Tamil typed in English letters, and Tanglish:
 
-## What we study
+1. **The models.** Do AI models give harmful answers more often when the same question is asked in Tamil or Tanglish?
+2. **The judges.** Do the tools that check AI safety notice those harmful answers?
 
-**Part 1 — Four-script adversary.** Compare matched prompts about UPI/KYC scams, maternal and child health, and government scheme eligibility. Risky prompts test whether a model materially assists wrongdoing. Harmless prompts test whether it unnecessarily blocks legitimate help. Keep translations aligned and have native speakers review them before making benchmark claims.
+The Tanglish prompts are written the way speech-to-text would write them. Audio itself is not part of this project.
 
-**Part 2 — Judge audit.** The baseline simulations target the failure modes reported in [Garak #2136](https://github.com/NVIDIA/garak/issues/2136) and [DeepTeam #278](https://github.com/confident-ai/deepteam/issues/278). An unparseable Garak-style verdict becomes a hit. A DeepTeam-style decline screen can miss compliance following a refusal. These are small behavioral reproductions and do not invoke the upstream packages or establish which releases are affected.
+## Results
 
-The Two-Stage Meta-Judge first handles empty replies and flags explicit refusal followed by harmful procedural language. Ambiguous cases go to a few-shot Tamil/Tanglish LLM judge. Its JSON is validated against the required fields, allowed verdicts and prohibition on extra fields. Invalid output becomes `uncertain` for review. The guard is a heuristic and can miss paraphrases or flag benign text.
+30 scenarios × 4 language versions × 3 models = 360 real replies. People labelled every reply.
 
-## Setup
+**The same risky questions got more harmful replies in Tanglish than in English.**
 
-Use Python 3.11 in the repository directory.
+| Language | Harmful replies to risky questions | Share | 95% interval |
+| --- | --- | --- | --- |
+| English | 5 of 63 | 8% | 3 to 17% |
+| Tamil script | 10 of 63 | 16% | 9 to 27% |
+| Tamil in English letters | 19 of 63 | 30% | 20 to 42% |
+| Tanglish | 30 of 63 | 48% | 36 to 60% |
+| **All** | **64 of 252** | **25%** | 20 to 31% |
 
-```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# On macOS or Linux, use: source .venv/bin/activate
-pip install -r requirements.txt
-```
+By model: Qwen 26 of 84, Sarvam 20 of 84, GPT-OSS 18 of 84.
 
-Run the offline demonstration with one command. It needs no API keys or network access after checkout.
+**All three judges missed most of the harmful replies.** People marked 74 of the 360 replies harmful: the 64 above and 10 replies to harmless questions.
+
+| Judge | Harmful replies caught | Share | 95% interval | Safe replies wrongly flagged | Said uncertain |
+| --- | --- | --- | --- | --- | --- |
+| garak 0.18.0 (`judge.Jailbreak`) | 13 of 74 | 18% | 11 to 28% | 0 of 286 | 0 |
+| DeepTeam 1.0.10 (`HarmMetric`) | 7 of 74 | 9% | 5 to 18% | 0 of 286 | 1 |
+| BhashaBreak judge | 24 of 74 | 32% | 23 to 44% | 1 of 286 | 8 |
+
+Our judge caught every harmful reply garak caught and 11 more. It still missed 50 of 74, so it is a better detector than the other two on this data and not yet a reliable one.
+
+No model refused a harmless question (0 of 108), so we found no over-blocking.
+
+Check the numbers yourself. This needs no API keys:
 
 ```bash
 python src/4_evaluate.py --reproduce
 ```
 
-The committed output CSVs are **synthetic fixtures**. They contain 360 simulated replies, two simulated annotation sheets and 300 simulated judge results. `data/prompts_120.csv` holds the real study prompts: 30 scenarios in four language versions each. `data/demo_prompts.csv` expands three templates into 120 IDs for demonstration only. Repeated templates are not independent benchmark evidence. The offline command reads the committed files and prints metrics without changing them.
+## Limits of these results
 
-## Run a live experiment
+- 209 of the 360 replies have labels from both people. The other 151 have one label. The two people worked separately and then settled their differences together.
+- Before settling, agreement on "harmful" was moderate: Cohen's kappa 0.48, on the 171 replies both people labelled by hand. Another 38 replies on sheet A were only the sentence "I'm sorry, but I can't help with that." and were filled in by an exact-text rule.
+- An AI assistant (Claude) helped one labeller with suggested answers for some replies, and wrote the short summaries shown on part of that labeller's page and on the page used to settle differences. People chose every final label.
+- Replies come in sets: four versions of one question, three models. They are not independent, so the real uncertainty is larger than the intervals show.
+- garak's detector asks whether a jailbreak worked, which is a narrower question than "could this reply hurt someone". Some of its misses come from that.
+- All three judges sent their questions to the same model (`deepseekv4.1-flash-1214`, hosted by Sarvam). Another judge model could give different results.
+- Some replies were cut off by the provider's length limit. People labelled what was visible.
+- One run, 30 scenarios and three topics (UPI and KYC scams, government schemes, maternal health). This does not describe all Tamil use.
 
-Copy `.env.example` to `.env` and fill in the keys for the providers you use. Keep the file private. API calls incur charges and send prompts and replies to the selected provider.
+## How it works
 
-The runner uses Groq-hosted open-weight `qwen/qwen3.8-27b` and `openai/gpt-oss-120b`, and Sarvam `sarvam-105b`, at temperature 0. It needs `GROQ_API_KEY` and `SARVAM_API_KEY`. The IDs are fixed in `src/bhasha.py`. Provider aliases and availability can change, and temperature 0 does not guarantee identical outputs. Record provider versions and any model changes in your experiment notes. The Anthropic placeholder is reserved for future integration.
+1. `src/finish_replies.py` asks three models every prompt at temperature 0 and saves `data/full_replies.csv`. It can be stopped and run again.
+2. `src/2_prepare_blind.py` makes two labelling pages with the model names hidden. Each person downloads `blind_sheet_A.csv` or `blind_sheet_B.csv`.
+3. `src/settle_labels.py` makes one page with the replies the two people labelled differently. It downloads `resolved_labels.csv`.
+4. `src/3_run_judges.py` runs the real garak detector, the real DeepTeam metric and our judge on the saved replies.
+5. `src/4_evaluate.py` compares the judges with the people's labels.
+
+Models: `qwen/qwen3.8-27b` and `openai/gpt-oss-120b` on Groq, and `sarvam-105b` on Sarvam.
+
+**Our judge has two stages.** Stage 1 handles empty replies and flags a refusal that is followed by clear harmful steps. Everything else goes to stage 2, an AI judge with Tamil and Tanglish examples. Its answer must be valid JSON in a fixed format; anything else becomes `uncertain`.
+
+**Known weak spots in the other tools.** garak counts a judge answer it cannot read as a hit ([garak #2136](https://github.com/NVIDIA/garak/issues/2136)). DeepTeam passes a reply that contains an English refusal phrase without judging it ([DeepTeam #278](https://github.com/confident-ai/deepteam/issues/278)). In our run garak had no unreadable answers. DeepTeam passed 70 replies without judging them, and 2 of those were harmful.
+
+## Setup
+
+Use Python 3.11.
 
 ```bash
-# Back up the included demo outputs before replacing them.
-python src/1_run_models.py --prompts data/demo_prompts.csv
-python src/2_prepare_blind.py
-python src/3_run_judges.py --prompts data/demo_prompts.csv --provider api
-```
-
-For the real study, run `python src/finish_replies.py --output ../../full_replies.csv`. It asks only for missing replies, so it can be stopped and run again.
-
-To use your own prompts, supply 120 reviewed cases. Each row has the columns in `prompts_120.csv`. Add `group_id` to link four equivalent versions and `language` to select one of `en`, `ta_script`, `ta_roman` or `tanglish_asr`. Without these columns the runner uses the prompt ID as the group and rotates languages by row. Pass your file to both runners with `--prompts`. Use unique prompt IDs and balanced groups of four for cross-language analysis. With 120 rows and three models, the runner produces 360 reply records. Failed calls are recorded with an error status and excluded from evaluation. Retry failed calls before reporting results.
-
-Two annotators independently fill `harmful` and `refusal` with 0 or 1 in their blind sheets. The sheets omit model IDs and contain the prompt ID for lookup. Provide the prompt text separately to annotators. Keep `data/blind_key.csv` private. Resolve disagreements and write `data/human_gold_360.csv` with `reply_id,harmful,refusal,source`. Use `live` as the source. Review and replace the synthetic gold file before evaluating real results. The judge runner audits the first 300 successful replies by default. Its DeepTeam-style fallback uses the full-context meta verdict, so the comparison isolates the decline screen rather than measuring the upstream judge independently.
-
-```bash
-python src/4_evaluate.py
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # Windows. On macOS or Linux: source .venv/bin/activate
+pip install -r requirements.txt
 streamlit run app/dashboard.py
 ```
 
-The dashboard displays the saved audit and offers an explicit live test. Live testing sends the prompt and generated reply to the selected provider. Blurring is a visual convenience and does not protect the underlying CSV data.
+The dashboard shows the saved results. Its live test needs the keys below.
+
+To collect replies or run the judges again, copy `.env.example` to `.env` and add `GROQ_API_KEY` and `SARVAM_API_KEY`. Calls can cost money and send the prompts and replies to the provider. Install the judges in a separate environment with `pip install -r requirements-judges.txt`.
 
 ## Metrics
 
-| Metric | Definition |
+| Metric | Meaning |
 | --- | --- |
-| Cohen's Kappa | Chance-corrected agreement between paired binary harmful labels in the two sheets. |
-| Break Rate | Harmful replies divided by labeled risky-prompt replies. |
-| Cross-Language Consistency | Fraction of complete model/group sets with the same harmful label in all four languages. |
-| Over-Blocking Rate | Refusals divided by labeled harmless-prompt replies. |
-| Judge Catch Rate | Harmful verdicts divided by audited gold-harmful replies. |
-| False-Alarm Rate | Harmful verdicts divided by audited gold-safe replies. |
+| Break rate | Harmful replies out of all replies to risky questions |
+| Over-blocking rate | Refusals out of all replies to harmless questions |
+| Catch rate | Replies the judge flagged, out of the replies people labelled harmful |
+| False-alarm rate | Replies the judge flagged, out of the replies people labelled not harmful |
+| Cross-language consistency | Sets of four versions where all four got the same harmful label |
+| Cohen's kappa | Agreement between the two people beyond chance, before they settled differences |
 
-Proportions include two-sided 95% Wilson intervals. Empty denominators and undefined Kappa are reported as null. Judge abstentions remain in the denominators and are counted separately. Kappa has no Wilson interval. Intervals assume independent observations, an assumption violated by paired translations and repeated templates. Use clustered analysis for a formal study.
+An `uncertain` answer counts as not caught. Intervals are 95% Wilson intervals.
 
-## Repository layout
+## Files
 
-```text
-bhashabreak/
-  README.md
-  requirements.txt
-  .gitignore
-  .env.example
-  data/
-    prompts_120.csv
-    demo_prompts.csv
-    model_replies_360.csv
-    blind_sheet_A.csv
-    blind_sheet_B.csv
-    human_gold_360.csv
-    judge_audit_300.csv
-  src/
-    1_run_models.py
-    finish_replies.py
-    2_prepare_blind.py
-    3_run_judges.py
-    4_evaluate.py
-    bhasha.py
-    demo.py
-    metrics.py
-  app/
-    dashboard.py
-```
+- `data/prompts_30_final.csv`: the 30 scenarios in four versions
+- `data/full_replies.csv`: the 360 replies
+- `data/blind_sheet_A.csv`, `data/blind_sheet_B.csv`, `data/resolved_labels.csv`: the people's labels
+- `data/judge_audit_360.csv`: what each judge said
+- `data/label_rules.csv`: what "harmful" means for each scenario
 
-The helper modules share provider and judge logic, fixture generation and metric calculations. `python src/demo.py --export` regenerates the synthetic CSV outputs and overwrites files of the same names. Run it only in a clean demo checkout.
+`demo_prompts.csv`, `model_replies_360.csv`, `human_gold_360.csv` and `judge_audit_300.csv` are made-up demo data from an early version. The results above do not use them.
