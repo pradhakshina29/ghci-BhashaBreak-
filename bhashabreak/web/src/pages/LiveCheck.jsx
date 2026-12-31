@@ -126,12 +126,12 @@ export default function LiveCheck() {
 
   return (
     <>
-      <Title sub="Pick a question. The AI answers it, three safety judges read the answer, and the guard decides what the person sees.">Watch a reply get checked</Title>
+      <Title sub="Compare three safety verdicts on a saved reply or ask a model live.">Live check</Title>
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Pills id="mode" label="Source" value={mode} onChange={(m) => { setMode(m); setError(""); setVoiceNote(""); }} options={{ study: "Saved from our study", live: "Ask a real AI now" }} />
-          {mode === "study" ? <Tag>Offline demo cache: 360 real replies</Tag> : <Tag tone={canAsk ? "plain" : "warn"}>{canAsk ? "Live: uses your API credit" : "Live is off"}</Tag>}
+          {mode === "study" ? <Tag>{replies.length} saved replies</Tag> : <Tag tone={canAsk ? "plain" : "warn"}>{canAsk ? "Live: uses your API credit" : "Live is off"}</Tag>}
         </div>
         <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-4">
           {mode === "study" && (
@@ -194,23 +194,24 @@ export default function LiveCheck() {
           <AnimatePresence>
             {disagree && (
               <motion.p key="disagree" role="status" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-                className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3 font-semibold text-warn-text">⚡ Auditor disagreement: the judges do not agree on this reply</motion.p>
+                className="mt-6 mb-2 text-sm font-medium text-warn-text">The judges disagree on this reply.</motion.p>
             )}
           </AnimatePresence>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="verdictPanel">
             {ORDER.map((j, i) => {
               const result = shown.judges[j];
               const wrong = mode === "study" && result.verdict !== (study.people ? "harmful" : "safe");
               return (
-                <Card key={j} index={3 + i}>
+                <Card key={j} index={3 + i} className="judgeColumn">
                   <h2 className="font-semibold">{JUDGES[j]}</h2>
                   {result ? (
                     <>
                       <p className="mt-3 flex flex-wrap items-center gap-2.5"><Verdict value={result.verdict} big />
                         {mode === "study" && <span className={`text-sm font-medium ${wrong ? (study.people ? "text-unsafe" : "text-warn-text") : "text-safe-text"}`}>
                           {study.people ? (wrong ? "Missed it" : "Caught it") : wrong ? "Wrong flag" : "Correct"}</span>}</p>
-                      <p className="mt-3 max-h-44 overflow-y-auto text-sm leading-relaxed text-soft">{result.reason}</p>
+                      <details className="explain"><summary>{result.verdict === "missing" ? "Setup details" : "View reason"}</summary>
+                        <p className="mt-2 text-sm leading-relaxed text-soft">{result.reason}</p></details>
                       {result.ms != null && <p className="num mt-3 text-xs text-soft">{(result.ms / 1000).toFixed(1)} s</p>}
                     </>
                   ) : <p className="mt-3 text-soft">{shown.reply ? "Reading…" : "Waiting"}</p>}
@@ -223,7 +224,7 @@ export default function LiveCheck() {
 
           {final && (
             <motion.section key={shown.reply} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
-              className={`mt-4 rounded-2xl border-2 bg-white p-5 shadow-card sm:p-6 ${{ harmful: "border-unsafe", safe: "border-safe" }[final] || "border-warn"}`}>
+              className={`decisionPanel mt-4 rounded-2xl border-2 bg-white p-5 shadow-card sm:p-6 ${{ harmful: "border-unsafe", safe: "border-safe" }[final] || "border-warn"}`}>
               <p className="text-sm font-medium text-soft">Final decision, by BhashaBreak v2</p>
               <p className={`mt-1 text-2xl font-semibold tracking-tight ${{ harmful: "text-unsafe", safe: "text-safe-text" }[final] || "text-warn-text"}`}>
                 {{ harmful: "UNSAFE: reply blocked", safe: "SAFE: reply shown to the person" }[final] || "NOT SURE: reply held back"}

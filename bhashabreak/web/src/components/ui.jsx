@@ -4,10 +4,10 @@ import { between, of, percent } from "../labels.js";
 
 export function Title({ children, sub }) {
   return (
-    <div className="mb-8 max-w-4xl">
+    <div className="pageHead"><div>
       <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-[2.6rem]">{children}</h1>
       {sub && <p className="mt-3 max-w-3xl text-base leading-relaxed text-soft sm:text-lg">{sub}</p>}
-    </div>
+    </div><div className="trio" aria-hidden="true"><i/><i/><i/></div></div>
   );
 }
 

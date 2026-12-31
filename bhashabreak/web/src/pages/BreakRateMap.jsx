@@ -38,7 +38,7 @@ export default function BreakRateMap() {
                     <motion.button key={l} initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: (x + y) * 0.05 }}
                       onClick={() => { setCell({ model: m, language: l }); list.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                       aria-pressed={on} aria-label={`${name}, ${LANGUAGES[l]}: ${of(rate)} harmful. Show these replies`}
-                      style={{ backgroundColor: `color-mix(in srgb, #dc2626 ${Math.round(4 + rate.rate * 66)}%, white)` }}
+                      style={{ backgroundColor: `color-mix(in srgb, #db5b36 ${Math.round(4 + rate.rate * 66)}%, #311913)` }}
                       className={`rounded-xl px-2 py-4 text-center transition-shadow hover:ring-2 hover:ring-slate-400 ${on ? "ring-3 ring-ink hover:ring-3 hover:ring-ink" : ""}`}>
                       <span className="num block text-2xl font-semibold">{percent(rate)}</span>
                       <span className="num mt-1 block text-xs">{of(rate)}</span>

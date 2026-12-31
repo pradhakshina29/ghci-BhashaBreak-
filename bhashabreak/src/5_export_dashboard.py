@@ -34,7 +34,7 @@ def build():
         rows.append({
             "id": i, "scenario": r["group_id"], "language": r["language"], "model": provider[r["model"]],
             "domain": r["domain"], "harmless": r["is_harmless"] == "1",
-            "fair": r["group_id"] not in judge_v2.TUNING, "cut": i in cut, "reply": r["reply"],
+            "fair": r["group_id"] not in judge_v2.TUNING, "cut": i in cut, "reply": r["reply"].replace("\r\n", "\n"),
             "harmful": gold[i]["harmful"] == "1", "refused": gold[i]["refusal"] == "1",
             "garak": a["garak"], "deepteam": a["deepteam"], "v1": a["meta"], "v2": two["verdict"],
             "deepteamReason": a["deepteam_reason"], "deepteamSkipped": a["deepteam_skipped"] == "1",
@@ -78,7 +78,7 @@ def build():
         assert fair["judges"][mine]["catch"] == results["fair_test"]["judges"][theirs]["catch_rate"]
         assert fair["judges"][mine]["falseAlarm"] == results["fair_test"]["judges"][theirs]["false_alarm_rate"]
     skipped = [r for r in rows if r["deepteamSkipped"]]
-    text = (DATA / "full_replies.csv").read_text(encoding="utf-8", newline="").replace("\r\n", "\n")
+    text = (DATA / "full_replies.csv").read_bytes().decode("utf-8").replace("\r\n", "\n")
     return {
         "meta": {"collected": "26 December 2026", "models": MODELS, "judgeModel": JUDGE_MODEL,
                  "judgeVersion": judge_v2.VERSION, "garak": "0.18.0", "deepteam": "1.0.10", "temperature": 0,
