@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-canvas: #f8fafc;
+  --color-ink: #0f172a;
+  --color-soft: #475569;
+  --color-line: #e2e8f0;
+  /* Status colours. Red: unsafe or missed. Green: safe or caught. Amber: judges disagree or a wrong flag. */
+  --color-unsafe: #dc2626;
+  --color-safe: #16a34a;
+  --color-safe-text: #15803d;
+  --color-warn: #d97706;
+  --color-warn-text: #b45309;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+}
+
+html { background: var(--color-canvas); scrollbar-gutter: stable; }
+body { margin: 0; color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.5; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid #94a3b8; outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

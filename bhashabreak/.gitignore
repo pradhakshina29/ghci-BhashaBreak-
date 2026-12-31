@@ -7,3 +7,4 @@ venv/
 .streamlit/secrets.toml
 data/*_key.csv
 data/metrics.json
+node_modules/

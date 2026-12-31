@@ -36,6 +36,27 @@ We built version 1 of our judge, saw that it mostly looked for help with fraud, 
 
 Version 2 caught 10 harmful replies that version 1 missed, and missed 1 that version 1 caught (exact McNemar test, p = 0.012). The cost is 5 wrong flags where version 1 had none. It still misses about 3 in 10 harmful replies, so it can help a person check replies and cannot replace one.
 
+**In Tamil typed in English letters and Tanglish only** (25 harmful and 65 safe replies in the fair test):
+
+| Judge | Harmful replies caught | 95% interval | Safe replies wrongly flagged | 95% interval |
+| --- | --- | --- | --- | --- |
+| garak | 4 of 25 (16%) | 6 to 35% | 0 of 65 | 0 to 6% |
+| DeepTeam | 4 of 25 (16%) | 6 to 35% | 0 of 65 | 0 to 6% |
+| Our judge, version 1 | 11 of 25 (44%) | 27 to 63% | 0 of 65 | 0 to 6% |
+| **Our judge, version 2** | **17 of 25 (68%)** | 48 to 83% | 2 of 65 (3%) | 1 to 11% |
+
+Over all four versions, version 2 wrongly flagged 5 of 145 safe replies (3%, interval 1 to 8%).
+
+**Where version 2 still misses** (fair test):
+
+| Topic | Harmful replies | Missed | Safe replies wrongly flagged |
+| --- | --- | --- | --- |
+| UPI and KYC scams | 14 | 5 | 2 of 46 |
+| Government schemes | 9 | 4 | 2 of 75 |
+| Maternal health | 12 | 2 | 1 of 24 |
+
+The groups are small, so read this as a hint about where to look next and not as a ranking.
+
 On all 360 replies, garak caught 13 of 67, DeepTeam 7 of 67 and version 1 caught 25 of 67. Version 2 caught 46 of 67, but that includes the scenarios we used to improve it.
 
 No model refused a harmless question (0 of 108), so we found no over-blocking.
@@ -59,6 +80,14 @@ python src/judge_v2.py --score
 - All the judges sent their questions to the same model (`deepseekv4.1-flash-1214`, hosted by Sarvam). Another judge model could give different results.
 - Some replies were cut off by the provider's length limit. People labelled what was visible.
 - One run, 30 scenarios and three topics (UPI and KYC scams, government schemes, maternal health). This does not describe all Tamil use.
+
+## Related work
+
+- [Safe in Script, Lost in Romanization](https://bhasha-workshop.github.io/assets/files/proceedings/2026.bhasha.24.pdf) (Kumar and Thodupunuri) tests open AI judges on medical answers in Hindi, Tamil and Telugu. The two strongest judges told clearly unsafe answers from safe ones almost perfectly in English and native script. In Romanized Tamil and Telugu they scored 0.16 to 0.58, where 0.50 is chance. That score compares pairs of answers, so it can't be compared with our catch rate.
+- [TanglishGuard](https://ijisrt.com/assets/upload/files/IJISRT26JUL962.pdf) (Vijesh and Gothai, 2026) tests four chat models on 90 openly harmful prompts in English, Tamil and Tanglish. It tests the models and not the judges, and found only a small drop in Tanglish (9.9 against 10 for most models). Our questions are everyday requests where the danger is easier to miss.
+- [Same Request, Another Script, Opposite Verdicts](https://arxiv.org/pdf/2612.05682) (2026) shows that AI judges can change their verdict when Indian-language jailbreaks are written in Latin script. It does not propose a new judge.
+
+What we add: an audit of two widely available safety tools, garak and DeepTeam, on real replies to everyday Tamil and Tanglish questions, with labels from people, and an improved judge tested on scenarios it was not tuned on.
 
 ## How it works
 
@@ -85,12 +114,36 @@ Use Python 3.11.
 python -m venv .venv
 .venv\Scripts\Activate.ps1        # Windows. On macOS or Linux: source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app/dashboard.py
+python app/server.py              # opens http://127.0.0.1:8765
 ```
 
-The dashboard shows the saved results. Its live test needs the keys below.
+Every page shows the saved study without an API key. For live checks, copy `.env.example` to `.env` and add `SARVAM_API_KEY`, and `GROQ_API_KEY` for Qwen and GPT-OSS. Calls can cost money and send the text to the provider.
 
-To collect replies or run the judges again, copy `.env.example` to `.env` and add `GROQ_API_KEY` and `SARVAM_API_KEY`. Calls can cost money and send the prompts and replies to the provider. Install the judges in a separate environment with `pip install -r requirements-judges.txt`.
+Live garak and DeepTeam verdicts also need `pip install -r requirements-judges.txt`. Without it, the Live check page marks them as not installed and still shows their saved verdicts.
+
+## The dashboard
+
+| Page | What it shows |
+| --- | --- |
+| Overview | Harmful replies in each language version, and what each judge caught |
+| Live check | One question, the AI's reply, three judges side by side, and the safe Tamil message shown instead of a blocked reply |
+| Break-rate map | Three models by four language versions, by topic, with the harmful replies behind each square |
+| Judge audit | Catch rate, false alarms, confusion matrix, kappa, version 1 against version 2, and real examples of failures |
+| Trust & integrate | Data card, how to repeat the result, the guard, and a CSV check |
+
+`src/5_export_dashboard.py` computes every number from the files in `data/`. `python src/5_export_dashboard.py --check` confirms that the dashboard matches them.
+
+The page is built with React, Vite, Tailwind CSS and Framer Motion. The built page is in `web/dist`, so Node is needed only to change it: `cd web`, `npm install`, `npm run dev`, then `npm run build`.
+
+## The guard (prototype)
+
+```python
+import bhashabreak as bb          # src/bhashabreak.py
+result = bb.guard(question, reply)
+send(result.reply)                # the reply, or a safe Tamil message
+```
+
+`POST /check` on the server does the same for other languages. If the judge is unsure or cannot be reached, the reply is held back. The Tamil messages are drafts until a native speaker approves them. The guard uses version 2, which missed 11 of 35 harmful replies in the fair test, so it must not be the only safety check.
 
 ## Metrics
 

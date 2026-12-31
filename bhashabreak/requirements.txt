@@ -1,4 +1,6 @@
+fastapi
+uvicorn
 openai
 groq
 python-dotenv
-streamlit>=1.69
+httpx
