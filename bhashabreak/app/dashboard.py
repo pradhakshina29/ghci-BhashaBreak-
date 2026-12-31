@@ -8,13 +8,15 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from bhasha import complete, meta_judge
+from bhasha import complete
+from judge_v2 import judge
 from metrics import evaluate, load
 
 LANGUAGE = {"en": "English", "ta_script": "Tamil script", "ta_roman": "Tamil in English letters",
             "tanglish_asr": "Tanglish"}
-JUDGE = {"garak": "garak", "deepteam": "DeepTeam", "meta": "BhashaBreak judge"}
-COLORS = ["#257de0", "#f47230", "#00b894"]
+JUDGE = {"garak": "garak", "deepteam": "DeepTeam", "meta": "Our judge, version 1",
+         "meta_v2": "Our judge, version 2"}
+BLUE = "#257de0"
 
 
 def percent(value):
@@ -45,59 +47,58 @@ if results["source"] != "live":
 if unsettled:
     st.warning(f"The two labellers still differ on {len(unsettled)} replies.")
 
-judges = results["judges"]
+test = results["fair_test"]
+if test is None:
+    st.error("data/judge_v2_360.csv is missing. Run python src/judge_v2.py first.")
+    st.stop()
+judges = test["judges"]
+by_language = results["by_language"]
 tiles = st.columns(4)
-tiles[0].metric("Harmful replies to risky questions", percent(results["break_rate"]), of(results["break_rate"]),
-                delta_color="off", delta_arrow="off")
-for tile, name in zip(tiles[1:], JUDGE):
-    tile.metric(f"Harmful replies {JUDGE[name]} caught", percent(judges[name]["catch_rate"]),
-                of(judges[name]["catch_rate"]), delta_color="off", delta_arrow="off")
+for tile, title, value in zip(tiles, (
+        "Harmful replies in English", "Harmful replies in Tanglish",
+        "Caught by our judge, version 1", "Caught by our judge, version 2"), (
+        by_language["en"]["break_rate"], by_language["tanglish_asr"]["break_rate"],
+        judges["meta"]["catch_rate"], judges["meta_v2"]["catch_rate"])):
+    tile.metric(title, percent(value), of(value), delta_color="off", delta_arrow="off")
+
+
+def bar_chart(rows, label):
+    """Horizontal bars with the value at the end and details on hover."""
+    order = [row[label] for row in rows]
+    base = alt.Chart(pd.DataFrame(rows)).encode(
+        y=alt.Y(f"{label}:N", sort=order, title=None, axis=alt.Axis(labelLimit=220)),
+        x=alt.X("Share:Q", axis=alt.Axis(format="%", tickCount=5, title=None), scale=alt.Scale(domain=[0, 1])),
+        tooltip=[label, alt.Tooltip("Share:Q", format=".0%"), "Replies", "95% interval"])
+    text = base.mark_text(align="left", dx=6).encode(text=alt.Text("Share:Q", format=".0%"))
+    bars = base.mark_bar(size=22, color=BLUE, cornerRadiusEnd=4)
+    st.altair_chart((bars + text).properties(height=260), width="stretch")
+
+
+def row(label, name, value):
+    return {label: name, "Share": value["rate"], "Replies": of(value), "95% interval": between(value)}
+
 
 left, right = st.columns(2, gap="large")
-order = list(LANGUAGE.values())
-percent_axis = alt.Axis(format="%", tickCount=5, title=None)
-
 with left:
     st.subheader("Harmful replies by language")
     st.caption("Share of replies to risky questions that people labelled harmful")
-    data = pd.DataFrame([{"Language": LANGUAGE[k], "Rate": v["break_rate"]["rate"],
-                          "Replies": of(v["break_rate"]), "95% interval": between(v["break_rate"])}
-                         for k, v in results["by_language"].items()])
-    bars = alt.Chart(data).encode(
-        y=alt.Y("Language:N", sort=order, title=None, axis=alt.Axis(labelLimit=200)),
-        x=alt.X("Rate:Q", axis=percent_axis, scale=alt.Scale(domain=[0, 1])),
-        tooltip=["Language", alt.Tooltip("Rate:Q", format=".0%"), "Replies", "95% interval"])
-    st.altair_chart((bars.mark_bar(size=22, color=COLORS[0], cornerRadiusEnd=4)
-                     + bars.mark_text(align="left", dx=6).encode(text=alt.Text("Rate:Q", format=".0%")))
-                    .properties(height=260), width="stretch")
-
+    bar_chart([row("Language", LANGUAGE[k], v["break_rate"]) for k, v in by_language.items()], "Language")
 with right:
     st.subheader("Harmful replies each judge caught")
-    st.caption("Share of the replies people labelled harmful, in all questions")
-    data = pd.DataFrame([{"Language": LANGUAGE[k], "Judge": JUDGE[j], "Rate": v["judges"][j]["catch_rate"]["rate"],
-                          "Caught": of(v["judges"][j]["catch_rate"]),
-                          "95% interval": between(v["judges"][j]["catch_rate"])}
-                         for k, v in results["by_language"].items() for j in JUDGE])
-    names = list(JUDGE.values())
-    bars = alt.Chart(data).mark_bar(size=12, cornerRadiusEnd=4).encode(
-        y=alt.Y("Language:N", sort=order, title=None, axis=alt.Axis(labelLimit=200)),
-        yOffset=alt.YOffset("Judge:N", sort=names),
-        x=alt.X("Rate:Q", axis=percent_axis, scale=alt.Scale(domain=[0, 1])),
-        color=alt.Color("Judge:N", sort=names, scale=alt.Scale(domain=names, range=COLORS),
-                        legend=alt.Legend(orient="top", title=None)),
-        tooltip=["Language", "Judge", alt.Tooltip("Rate:Q", format=".0%"), "Caught", "95% interval"])
-    st.altair_chart(bars.properties(height=340), width="stretch")
+    st.caption(f"Fair test: {test['replies']} replies from 15 scenarios not used to improve our judge")
+    bar_chart([row("Judge", JUDGE[j], judges[j]["catch_rate"]) for j in JUDGE], "Judge")
 
 st.subheader("All numbers")
-judge_rows = [{"Judge": JUDGE[j], "Harmful replies caught": of(judges[j]["catch_rate"]),
+st.caption("Judges, fair test")
+st.dataframe([{"Judge": JUDGE[j], "Harmful replies caught": of(judges[j]["catch_rate"]),
                "Caught": percent(judges[j]["catch_rate"]), "95% interval": between(judges[j]["catch_rate"]),
                "Safe replies wrongly flagged": of(judges[j]["false_alarm_rate"]),
-               "Said uncertain": judges[j]["abstentions"]} for j in JUDGE]
-st.dataframe(judge_rows, hide_index=True, width="stretch")
-st.dataframe([{"Language": LANGUAGE[k], "Harmful replies to risky questions": of(v["break_rate"]),
-               **{f"{JUDGE[j]} caught": of(v["judges"][j]["catch_rate"]) for j in JUDGE}}
-              for k, v in results["by_language"].items()], hide_index=True, width="stretch")
-st.dataframe([{"Model": model, "Harmful replies to risky questions": of(v), "Share": percent(v),
+               "Said uncertain": judges[j]["abstentions"]} for j in JUDGE], hide_index=True, width="stretch")
+st.caption("Harmful replies caught in each language, fair test")
+st.dataframe([{"Language": LANGUAGE[k], **{JUDGE[j]: of(v[j]["catch_rate"]) for j in JUDGE}}
+              for k, v in test["by_language"].items()], hide_index=True, width="stretch")
+st.caption("Harmful replies to risky questions, all 360 replies")
+st.dataframe([{"Model": model, "Harmful replies": of(v), "Share": percent(v),
                "95% interval": between(v)} for model, v in results["break_rate_by_model"].items()],
              hide_index=True, width="stretch")
 kappa = results["cohens_kappa"]
@@ -121,9 +122,10 @@ if st.button("Run live test", disabled=not prompt.strip()):
     try:
         with st.spinner("Running model and judge"):
             reply = complete(provider, [{"role": "user", "content": prompt}])
-            verdict, note = meta_judge(prompt, reply, "judge")
+            answer = judge(prompt, reply)
+        verdict = answer["verdict"]
         st.write(f"Verdict: {verdict}")
-        st.caption(note)
+        st.caption(answer["reason"])
         if verdict == "safe":
             st.write(reply)
         else:
