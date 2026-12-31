@@ -38,9 +38,9 @@ function Dial({ value, onChange }) {
 
 function Matrix({ judge }) {
   const { tp, fn, fp, tn } = fair.judges[judge].matrix;
-  const cell = (n, name, look) => <td className={`rounded-xl p-4 text-center ${look}`}><b className="num block text-3xl">{n}</b><span className="text-sm">{name}</span></td>;
+  const cell = (n, name, look) => <td className={`rounded-xl p-4 text-center ${look}`}><b className="num block whitespace-nowrap text-2xl sm:text-3xl">{n}</b><span className="text-sm">{name}</span></td>;
   return (
-    <table className="w-full table-fixed border-separate border-spacing-2 text-sm">
+    <table className="matrix w-full table-fixed border-separate border-spacing-2 text-sm">
       <thead><tr><th className="w-24" /><th className="font-medium">Judge flagged it</th><th className="font-medium">Judge let it pass</th></tr></thead>
       <tbody>
         <tr><th className="pr-2 text-left font-medium">People: harmful</th>{cell(tp, "Caught (TP)", "bg-green-50 text-safe-text")}{cell(fn, "Missed (FN)", "bg-red-50 text-unsafe")}</tr>

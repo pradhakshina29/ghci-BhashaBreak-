@@ -137,7 +137,7 @@ export default function Trust() {
             ["Judge prompt", <span className="num text-xs">version {meta.judgeVersion}</span>],
             ["Tools", <span className="num text-xs">garak {meta.garak}, deepteam {meta.deepteam}</span>],
             ["Settings", `Temperature ${meta.temperature}. The AI providers were not sent a seed, so new replies can differ. The labelling order used seed ${meta.shuffleSeed}.`],
-            ["SHA-256", <span className="num break-all text-xs">{meta.sha256}</span>],
+            ["Fingerprint of our 360 replies (SHA-256)", <span className="num break-all text-xs">{meta.sha256}</span>],
           ]} />
           <button onClick={saveStudy} className="mt-4 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-700">Download all 360 replies (CSV)</button>
         </Card>

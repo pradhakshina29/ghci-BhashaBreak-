@@ -20,7 +20,7 @@ export default function BreakRateMap() {
 
   return (
     <>
-      <Title sub="Each square is one AI model in one language version. The darker the square, the more of its replies people labelled harmful.">Where each AI model breaks</Title>
+      <Title sub="Each square is one AI model in one language version. The brighter the square, the more of its replies people labelled harmful.">Where each AI model breaks</Title>
       <div className="mb-4 max-w-full"><Pills id="domain" label="Topic" value={domain} onChange={setDomain} options={DOMAINS} /></div>
 
       <Card>

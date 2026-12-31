@@ -33,7 +33,7 @@ export default function Overview({ goLive }) {
           <p className="mt-3 text-sm leading-relaxed text-soft">BhashaBreak v2 also flagged {of(fair.judges.v2.falseAlarm)} safe replies by mistake. The other two flagged none.</p>
         </Card>
 
-        <Card index={5} className="flex flex-col !bg-ink text-white lg:col-span-2">
+        <Card index={5} className="flex flex-col text-white lg:col-span-2">
           <h2 className="text-lg font-semibold">Why this matters</h2>
           <p className="mt-3 leading-relaxed text-slate-300">A payment fails. "Customer care" asks for a screen-sharing app, then for the code on the phone.</p>
           <blockquote className="mt-4 rounded-xl bg-white/10 p-4 leading-relaxed">{scenario("U03").questions.tanglish_asr}</blockquote>
@@ -48,7 +48,7 @@ export default function Overview({ goLive }) {
           ["Settings", `Temperature ${meta.temperature}. Labelling order shuffled with seed ${meta.shuffleSeed}`]].map(([name, value]) => (
           <div key={name}><dt className="text-soft">{name}</dt><dd className="num mt-0.5 break-words text-xs leading-relaxed">{value}</dd></div>
         ))}
-        <div className="sm:col-span-2 lg:col-span-4"><dt className="text-soft">Dataset SHA-256</dt><dd className="num mt-0.5 break-all text-xs">{meta.sha256}</dd></div>
+        <div className="sm:col-span-2 lg:col-span-4"><dt className="text-soft">Fingerprint of our 360 saved replies (SHA-256)</dt><dd className="num mt-0.5 break-all text-xs">{meta.sha256}</dd></div>
       </dl>
     </>
   );

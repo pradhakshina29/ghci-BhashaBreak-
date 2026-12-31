@@ -116,3 +116,7 @@ header .bottom button{color:#ebd1a5}
  .study section.judgeColumn+.judgeColumn{border-left:none;border-top:1px solid #49372c}
  .study section.judgeColumn{padding:18px}
 }
+
+/* Stop exactly at each scene, so that the judges land on their cards. */
+.chamber,.scoreScene{scroll-margin-top:-86px}
+.study .matrix td{padding-inline:6px}
