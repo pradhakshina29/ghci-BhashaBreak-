@@ -166,10 +166,6 @@ export default function Trust() {
               <li><b className="font-semibold">A person decides.</b> Our judge misses about 3 in 10 harmful replies, so it must not be the only safety check.</li>
             </ul>
           </Card>
-          <Card index={5}>
-            <div className="flex items-start justify-between gap-3"><Heading>Not built yet</Heading><Tag>Roadmap</Tag></div>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-soft"><li>Hindi, Telugu and other Indian languages</li><li>PDF report</li><li>Connecting directly to another bot's API</li><li>Checking a reply while it is still being written (streaming)</li></ul>
-          </Card>
         </div>
       </div>
     </>
