@@ -24,7 +24,6 @@ export default function App() {
   const [index, setIndex] = useState(current);
   const [open, setOpen] = useState(false);
   const initial = useRef(true);
-  const replay = useRef(false);
   const [id, name, Page] = pages[index];
   useLayoutEffect(() => {
     const route = () => { setOpen(false); setIndex(current()); };
@@ -46,9 +45,9 @@ export default function App() {
     document.body.classList.add("atStart");
     document.title = name + " · BhashaBreak";
     window.scrollTo(0, 0);
-    moveJudges(!initial.current && !replay.current);
-    if (!index && (initial.current || replay.current)) intro();
-    initial.current = replay.current = false;
+    moveJudges(!initial.current);
+    if (!index && initial.current) intro();
+    initial.current = false;
     const observer = new ResizeObserver(scheduleActors);
     document.querySelectorAll(".deck,.pageHead,.chamber").forEach(el=>observer.observe(el));
     return () => observer.disconnect();
@@ -65,11 +64,6 @@ export default function App() {
       <button id="menu" aria-label="Toggle navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>☰</button>
       <a className="logo" href="#overview" onClick={()=>{setOpen(false);window.scrollTo(0,0)}}>Bhasha<em>Break</em></a>
       <nav aria-label="Main">{links(false)}</nav>
-      <div className="bottom"><button title="Replay intro" aria-label="Replay intro" onClick={()=>{
-        setOpen(false);
-        if (!index) intro();
-        else { replay.current=true; location.hash="overview"; }
-      }}>↻</button><span className="chip">Research demo</span></div>
     </header>
     <aside id="dots" style={{"--page":index}} aria-label="Page shortcuts">{links(true)}</aside>
     <main key={id} onClick={()=>setOpen(false)}>

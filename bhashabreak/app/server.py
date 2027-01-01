@@ -64,7 +64,10 @@ async def only_our_pages(request: Request, call_next):
     """Other websites cannot add this header, so they cannot spend your API credit."""
     if request.method != "GET" and request.headers.get("x-bhashabreak") != "1":
         return JSONResponse({"detail": "Add the header X-BhashaBreak: 1."}, 403)
-    return await call_next(request)
+    response = await call_next(request)
+    if not request.url.path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "no-cache"  # always show the newest page after an update
+    return response
 
 
 # ---------- errors in plain words ----------

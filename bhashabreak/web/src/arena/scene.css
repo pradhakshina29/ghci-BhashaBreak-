@@ -3,10 +3,9 @@ header{width:100%;height:78px;inset:0 0 auto;padding:0 5%;flex-direction:row;ali
 .logo{font-size:32px}nav{width:auto;flex-direction:row;gap:clamp(6px,1.6vw,30px);align-items:center}
 nav:after,nav a:before{display:none}nav a,nav a.active,nav a:hover{background:none;height:auto;font-size:13px;padding:9px 0;font-weight:500;text-decoration:none}
 nav a.active{box-shadow:0 2px #a46936;border-radius:0}
-.bottom{display:flex;gap:8px}.bottom button{font-size:20px;padding:5px}.chip{font-size:10px}
+
 main{margin:0 auto;padding:120px 0 50px;width:min(1100px,85%)}
-.home header{background:#1a0f0be6}.home nav a,.home .logo,.home .bottom button,.home #menu{color:#fff5dc}.home nav a.active,.home nav a:hover{color:#ffe287;box-shadow:0 2px #ffe287;border-radius:0}
-.home .chip{background:#ffea9e;color:#3d2510}
+.home header{background:#1a0f0be6}.home nav a,.home .logo,.home #menu{color:#fff5dc}.home nav a.active,.home nav a:hover{color:#ffe287;box-shadow:0 2px #ffe287;border-radius:0}
 .home main{padding-top:0}
 #dots{position:fixed;left:2.35%;top:50%;transform:translateY(-50%);z-index:3;display:grid;color:#72472b}
 #dots a{width:26px;height:34px;display:grid;place-items:center;color:inherit;position:relative}
@@ -27,7 +26,7 @@ html{overflow-x:clip}body{overflow-x:clip}
 .stage .scrollDown{position:absolute;bottom:4%;left:0;background:none;border:0;color:#e8d8c4;padding:5px 0;font:11px monospace;letter-spacing:2px;text-transform:uppercase}
 .second .copy{width:41%}.second h2{font-size:clamp(52px,5.7vw,110px)}.stage b{color:#ffe591}
 .home .title{margin-top:45px}
-@media(max-width:1000px){header{padding:0 3%}nav{gap:11px}.logo{font-size:26px}.bottom .chip{display:none}.copy{width:51%}}
+@media(max-width:1000px){header{padding:0 3%}nav{gap:11px}.logo{font-size:26px}.copy{width:51%}}
 @media(max-width:850px){header{height:68px;padding:0 5%}nav{position:fixed;top:68px;left:0;width:240px;height:calc(100svh - 68px);flex-direction:column;align-items:stretch;padding:22px;gap:12px;background:#f3e7d2}.home nav{background:#25150e}nav a,nav a.active,nav a:hover{padding:12px 0;font-size:16px}.bottom button{display:block}#dots{display:none}.scene{width:88%}.stage h1{font-size:7.7vw}.stage .actions{gap:12px}.stage .btn{padding:13px 18px}.second .copy{width:48%}main{width:90%}}
 @media(max-width:650px){
 .scene{align-items:flex-start;padding:94px 0 39vh}.scene.second{align-items:flex-end;padding:40vh 0 62px}
@@ -35,7 +34,6 @@ html{overflow-x:clip}body{overflow-x:clip}
 .stage p{font-size:14px;margin:12px 0 18px}.stage small{font-size:10px}.stage .btn{gap:10px}.stage a:not(.btn){font-size:12px}.stage .scrollDown{font-size:9px;bottom:2%}#motion{bottom:2%}}
 .home header{transition:background .3s}
 .home.atStart header{background:transparent;backdrop-filter:none;text-shadow:0 1px 6px #37180666}
-.home.atStart header .chip{text-shadow:none}
 .panorama{height:100svh;min-height:550px;position:relative;overflow:hidden;text-align:center;background:#381f19}
 .panorama:before,.panorama:after{content:'';position:absolute;inset:0;pointer-events:none}
 .mast{position:absolute;z-index:1;left:0;right:0;top:17%;text-shadow:0 2px 20px #4f240d6b}
@@ -76,7 +74,7 @@ html{overflow-x:clip}body{overflow-x:clip}
 body{background:#190e0b;color:#fff3d9;--green:#ffda8d;--red:#ffae89;--line:#6f462e}
 header,.home header{background:#210e0cde;color:#fff4db}
 body.atStart header{background:linear-gradient(#200a0abe,transparent);backdrop-filter:none}
-header .logo,header nav a,header .bottom button,header #menu{color:#fff4db}
+header .logo,header nav a,header #menu{color:#fff4db}
 header nav a.active,header nav a:hover{color:#ffe394;box-shadow:0 2px #ffe394}
 #dots{color:#ffe5a4}
 #intro{background:transparent;overflow:hidden;touch-action:none}
@@ -123,7 +121,6 @@ body[data-page="4"] .pageHead .trio i:nth-child(2){width:31%}
 .pageHead p{color:#fff1dc;text-shadow:0 1px 6px #29130c;max-width:520px}
 .pageHead small{color:#ffdf92}
 body:not(.home) main{padding-top:96px}
-.chip{background:#ffe89b;color:#41220f}
 @media(max-width:850px){
 header nav{background:#261410}.pageHead{min-height:165px}.anchor{width:46px}.module{padding:14px;column-gap:10px}
 }

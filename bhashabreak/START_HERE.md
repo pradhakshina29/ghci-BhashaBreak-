@@ -10,7 +10,7 @@ For manual setup, see README.md. A Python 3.12 build was also tested with the ba
 
 ## Demo
 
-1. Open Overview. Click or press Escape to skip the split intro. Use the circular arrow to replay.
+1. Open Overview. Click or press Escape to skip the split intro.
 2. Choose Meet the judges and Inspect the reply to open saved case U03, Sarvam, Tanglish.
 3. Switch models or language versions. Select a heatmap cell to see the underlying failures.
 4. Use Judge audit for the held-out evaluation. Trust & integrate includes the study download and the CSV check.

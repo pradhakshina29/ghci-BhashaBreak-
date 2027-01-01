@@ -17,9 +17,7 @@ header nav a{white-space:nowrap}
 #intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;cursor:pointer}
 #intro #word{font-size:clamp(40px,12vw,164px)}
 #menu{display:none}
-.bottom .chip,.stage small{font:700 11px/1.45 var(--font-mono);letter-spacing:1.2px;text-transform:uppercase}
-.bottom .chip{padding:6px 12px;border-radius:24px}
-.bottom button{font-size:24px}
+.stage small{font:700 11px/1.45 var(--font-mono);letter-spacing:1.2px;text-transform:uppercase}
 .stage{font:15px/1.55 Arial,"Noto Sans Tamil",sans-serif}
 .stage .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .stage a,.stage button{font:bold 14px/1.4 Arial,sans-serif}
@@ -64,7 +62,7 @@ body:not(.home) .pageHead h1{font-size:clamp(36px,3.65vw,60px)}
  .pageHead{gap:26px}
  .study .num{overflow-wrap:anywhere}
 }
-header .bottom{align-items:center}.study .pageHead h1{overflow-wrap:anywhere}
+header::after{content:"";width:29px}.study .pageHead h1{overflow-wrap:anywhere}
 
 /* Quiet reading surfaces, with a four-part voice signal in the opening scene. */
 body,html,.stage{background:#191210}
@@ -82,8 +80,7 @@ header,.home header,body.atStart header,.home.atStart header{background:#191210f
 .panorama .trio i{width:min(23vw,39svh)}
 .panorama .trio i:nth-child(2){width:min(24vw,40svh);transform:translateY(-5%)}
 .stage .journey{bottom:8%;padding:15px 27px}
-header .bottom .chip{display:none}
-header .bottom button{color:#ebd1a5}
+
 .study{--color-soft:#ccbcae;--color-line:#4c3830;--color-slate-50:#2e211b;--color-slate-100:#1d1512}
 .study section.bg-white,.study section.\!bg-ink{background:#251b17!important;border:1px solid #48342a;box-shadow:none}
 .study section.bg-white{padding:clamp(19px,2.2vw,32px)}
