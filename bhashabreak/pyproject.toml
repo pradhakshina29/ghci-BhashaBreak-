@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bhashabreak"
+version = "0.1.0"
+description = "Checks a chatbot's reply before the person sees it. Built for Tamil and Tanglish. Prototype."
+requires-python = ">=3.10"
+dependencies = ["openai", "groq", "python-dotenv"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["bhashabreak", "judge_v2", "bhasha", "metrics"]

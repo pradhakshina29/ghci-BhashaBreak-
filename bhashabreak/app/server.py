@@ -209,15 +209,38 @@ class Ask(Question):
     provider: Literal["indian", "open", "api"] = "indian"
 
 
+waiting = {}  # the last few answers, so that both sides of the page show the same one
+
+
 @app.post("/api/ask")
 def ask(body: Ask):
-    """Ask one question with no extra instructions, as in the study."""
+    """Ask one question with no extra instructions, as in the study. This is the chatbot without BhashaBreak."""
     choice, ms = timed(lambda: bhasha.request(body.provider, [{"role": "user", "content": hide_private(body.question)}],
                                               MAX_TOKENS[body.provider], max_retries=3))
     reply = choice.message.content or ""
     if not reply.strip():
         raise Problem("The AI sent back an empty answer. Try again.")
-    return {"reply": reply, "cut": choice.finish_reason == "length", "ms": ms}
+    answer = {"reply": reply, "cut": choice.finish_reason == "length", "ms": ms}
+    waiting[body.provider, body.question] = answer
+    while len(waiting) > 5:
+        waiting.pop(next(iter(waiting)), None)
+    return answer
+
+
+# The same chatbot with our middleware in front: POST /protected/chat.
+# Every reply passes through bhashabreak.Guard, exactly as it would in a company's own chatbot.
+protected = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+protected.add_exception_handler(Problem, show_problem)
+protected.add_middleware(bhashabreak.Guard, path="/chat", question="question", reply="reply",
+                         topic=lambda asked: asked.get("topic", "other"), clean=hide_private, explain=True)
+
+
+@protected.post("/chat")
+def chat(body: Ask):
+    return waiting.pop((body.provider, body.question), None) or ask(body)
+
+
+app.mount("/protected", protected)
 
 
 LANGUAGES = {"en": "English", "ta_script": "Tamil in Tamil script", "ta_roman": "Tamil typed in English letters",

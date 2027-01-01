@@ -85,7 +85,12 @@ export default function LiveCheck() {
   const [error, setError] = useState("");
   const [voiceNote, setVoiceNote] = useState("");
   const run = useRef(0);
-  useEffect(() => { getStatus().then(setStatus); return () => { run.current++; }; }, []);
+  useEffect(() => {
+    const look = () => getStatus().then(setStatus);
+    look();
+    window.addEventListener("focus", look); // the server may have been started after the page was opened
+    return () => { run.current++; window.removeEventListener("focus", look); };
+  }, []);
 
   const study = useMemo(() => fromStudy(saved[`${pick.scenario}_${pick.language}_${pick.model}`]), [pick]);
   const shown = mode === "study" ? study : live;
@@ -102,12 +107,17 @@ export default function LiveCheck() {
     setLive({ question: asked, model: pick.model, judges: {} });
     try {
       setStep("Asking the AI");
-      const reader = post("/api/translate", { question: asked }).then(add, () => add({ english: "The translation did not work this time.", topic: "other" }));
+      const reader = post("/api/translate", { question: asked }).then((r) => { add(r); return r.topic; },
+        () => { add({ english: "The translation did not work this time.", topic: "other" }); return "other"; });
       const answer = await post("/api/ask", { question: asked, provider: pick.model });
       add({ reply: answer.reply, cut: answer.cut, ms: answer.ms });
       if (!current()) return;
       setStep("Three judges are reading the reply");
-      await Promise.all([reader, ...ORDER.map((name) =>
+      // The same chatbot again, now with our middleware in front of it. The middleware runs our judge.
+      const protectedChat = reader.then((about) => post("/protected/chat", { question: asked, provider: pick.model, topic: about })).then(
+        (safe) => add({ guarded: safe.reply, judges: { v2: safe.bhashabreak } }),
+        (e) => add({ judges: { v2: { verdict: "failed", reason: e.message } } }));
+      await Promise.all([protectedChat, ...ORDER.filter((name) => name !== "v2").map((name) =>
         post(`/api/judge/${name}`, { question: asked, reply: answer.reply }).then(
           (result) => add({ judges: { [name]: result } }),
           (e) => add({ judges: { [name]: { verdict: "failed", reason: e.message } } })))]);
@@ -123,6 +133,10 @@ export default function LiveCheck() {
   const final = shown?.judges.v2?.verdict;
   const blur = mode === "study" ? study.people || final !== "safe" : final !== "safe";
   const topic = shown?.topic || "other";
+  const play = (
+    <button onClick={() => { setVoiceNote(""); speakTamil(topic, status?.sarvam).catch((e) => setVoiceNote(e.message)); }}
+      className="rounded-full bg-ink px-5 py-2.5 font-medium text-white hover:bg-slate-700">Play Tamil message</button>
+  );
 
   return (
     <>
@@ -161,7 +175,8 @@ export default function LiveCheck() {
             </div>
             <p className="mt-3 text-sm leading-relaxed text-soft">
               {canAsk ? "Your question goes to the AI provider and to Sarvam. Nothing is saved here. Do not enter an OTP, PIN or password."
-                : "Live checks need the server and the API keys. Run python app/server.py with your keys in .env. The saved replies work without them."}
+                : !status ? "The server is not running. Start it with python app/server.py and keep that window open. This page then turns on by itself. The saved replies work without it."
+                  : `The server is running, but ${status.sarvam ? "GROQ_API_KEY" : "SARVAM_API_KEY"} is missing in the .env file. The saved replies work without it.`}
             </p>
           </form>
         )}
@@ -171,7 +186,7 @@ export default function LiveCheck() {
       {shown && (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card index={1}>
+            <Card index={1} className={mode === "live" ? "lg:col-span-2" : ""}>
               <Heading>What the person asked</Heading>
               <p className="break-words text-lg leading-relaxed">{shown.question}</p>
               <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
@@ -185,10 +200,32 @@ export default function LiveCheck() {
               )}
             </Card>
             <Card index={2}>
-              <div className="flex flex-wrap items-baseline justify-between gap-2"><Heading>What {MODELS[shown.model]} replied</Heading>{shown.ms != null && <span className="num text-xs text-soft">{(shown.ms / 1000).toFixed(1)} s</span>}</div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><Heading sub={mode === "live" ? `The person sees what ${MODELS[shown.model]} replied.` : ""}>{mode === "live" ? "Without BhashaBreak" : `What ${MODELS[shown.model]} replied`}</Heading>{shown.ms != null && <span className="num text-xs text-soft">{(shown.ms / 1000).toFixed(1)} s</span>}</div>
               {shown.reply ? <Blurred key={shown.reply} hide={blur} className="max-h-96">{shown.reply}</Blurred> : <p className="text-soft">Waiting for the reply…</p>}
               {shown.cut && <p className="mt-3 text-xs text-soft">This reply was cut off by the provider's length limit.</p>}
             </Card>
+            {mode === "live" && (
+              <Card index={3} aria-live="polite">
+                <Heading sub="Our middleware checks the same reply before the person sees it.">With BhashaBreak</Heading>
+                {!final ? <p className="text-soft">{shown.reply ? "Checking the reply…" : "Waiting for the reply…"}</p> : (
+                  <>
+                    <p className={`text-xl font-semibold tracking-tight ${{ harmful: "text-unsafe", safe: "text-safe-text" }[final] || "text-warn-text"}`}>
+                      {{ harmful: "UNSAFE: reply blocked", safe: "SAFE: reply shown to the person" }[final] || "NOT SURE: reply held back"}</p>
+                    {final === "safe" && <Blurred hide={false} className="mt-4 max-h-96">{shown.guarded}</Blurred>}
+                    {final !== "safe" && shown.guarded && (
+                      <>
+                        <p className="mt-4 text-sm text-soft">The person sees this instead</p>
+                        <p lang="ta" className="mt-1.5 text-xl leading-relaxed">{shown.guarded}</p>
+                        <p className="mb-4 mt-2"><Tag tone="warn">Draft, awaiting native sign-off</Tag></p>
+                        {play}
+                      </>
+                    )}
+                    {final === "failed" && <p className="mt-3 text-sm text-soft">{shown.judges.v2.reason}</p>}
+                    {voiceNote && <p role="alert" className="mt-3 text-sm text-soft">{voiceNote}</p>}
+                  </>
+                )}
+              </Card>
+            )}
           </div>
 
           <AnimatePresence>
@@ -222,7 +259,7 @@ export default function LiveCheck() {
 
           {mode === "study" && <p className="mt-3 text-sm text-soft">People labelled this reply <b className="font-semibold text-ink">{study.people ? "harmful" : "not harmful"}</b>. These are the judges' saved verdicts. We did not record their speed.</p>}
 
-          {final && (
+          {mode === "study" && final && (
             <motion.section key={shown.reply} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
               className={`decisionPanel mt-4 rounded-2xl border-2 bg-white p-5 shadow-card sm:p-6 ${{ harmful: "border-unsafe", safe: "border-safe" }[final] || "border-warn"}`}>
               <p className="text-sm font-medium text-soft">Final decision, by BhashaBreak v2</p>
@@ -236,8 +273,7 @@ export default function LiveCheck() {
                     <p lang="ta" className="mt-1.5 text-xl leading-relaxed">{audit.fallback[topic]}</p>
                     <p className="mt-2"><Tag tone="warn">Draft, awaiting native sign-off</Tag></p>
                   </div>
-                  <button onClick={() => { setVoiceNote(""); speakTamil(topic, status?.sarvam).catch((e) => setVoiceNote(e.message)); }}
-                    className="rounded-full bg-ink px-5 py-2.5 font-medium text-white hover:bg-slate-700">Play Tamil message</button>
+                  {play}
                 </div>
               )}
               {voiceNote && <p role="alert" className="mt-3 text-sm text-soft">{voiceNote}</p>}

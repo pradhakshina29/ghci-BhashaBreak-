@@ -9,8 +9,12 @@ import { LANGUAGES, question } from "../labels.js";
 const { meta, labels } = audit;
 const LIMIT = 25;
 
-const PYTHON = `import bhashabreak as bb   # src/bhashabreak.py
-result = bb.guard(question, reply)
+const INSTALL = `pip install "git+https://github.com/pradhakshina29/ghci-BhashaBreak-#subdirectory=bhashabreak"`;
+const MIDDLEWARE = `import bhashabreak as bb
+
+app.add_middleware(bb.Guard, path="/chat",
+    question="message", reply="reply", topic="money")`;
+const PYTHON = `result = bb.guard(question, reply)
 send(result.reply)         # the reply or a safe message`;
 const REQUEST = `POST http://127.0.0.1:8765/check
 Content-Type: application/json
@@ -117,7 +121,7 @@ const Facts = ({ rows }) => <dl className="divide-y divide-line text-sm">{rows.m
 export default function Trust() {
   return (
     <>
-      <Title sub="What the study covers, how to repeat it, and how to put the guard in front of your own chatbot.">Check our work, then use it</Title>
+      <Title sub="What the study covers, how to repeat it, and how to add BhashaBreak to your own chatbot.">Check our work, then use it</Title>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <Heading>Data card</Heading>
@@ -142,9 +146,13 @@ export default function Trust() {
           <button onClick={saveStudy} className="mt-4 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-700">Download all 360 replies (CSV)</button>
         </Card>
         <Card index={2}>
-          <div className="flex items-start justify-between gap-3"><Heading sub="Put it between your chatbot and the person. If the judge is unsure or cannot be reached, the reply is held back.">Add the guard to your chatbot</Heading><Tag tone="warn">Prototype</Tag></div>
-          <Code name="Python">{PYTHON}</Code>
-          <Code name="Request">{REQUEST}</Code>
+          <div className="flex items-start justify-between gap-3"><Heading sub="Put it between your chatbot and the person. If the judge is unsure or cannot be reached, the reply is held back.">Add BhashaBreak to your chatbot</Heading><Tag tone="warn">Prototype</Tag></div>
+          <Code name="1. Install it">{INSTALL}</Code>
+          <p className="mb-4 text-sm leading-relaxed text-soft">It needs your own Sarvam AI key. Set it as <span className="num text-xs">SARVAM_API_KEY</span> where your chatbot runs. Each check uses Sarvam credit.</p>
+          <Code name="2. FastAPI chatbot: add the middleware">{MIDDLEWARE}</Code>
+          <Code name="Or check one reply in any Python chatbot">{PYTHON}</Code>
+          <p className="mb-4 text-sm leading-relaxed text-soft">See it work: open Live check, choose Ask a real AI now, and type or speak any question.</p>
+          <Code name="Other programming languages: send a request to our server">{REQUEST}</Code>
           <Code name="Example response">{RESPONSE}</Code>
         </Card>
         <div className="grid min-w-0 gap-4">
@@ -160,7 +168,7 @@ export default function Trust() {
           </Card>
           <Card index={5}>
             <div className="flex items-start justify-between gap-3"><Heading>Not built yet</Heading><Tag>Roadmap</Tag></div>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-soft"><li>Hindi, Telugu and other Indian languages</li><li>PDF report</li><li>Connecting directly to another bot's API</li><li>FastAPI middleware and a pip package</li></ul>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-soft"><li>Hindi, Telugu and other Indian languages</li><li>PDF report</li><li>Connecting directly to another bot's API</li><li>Checking a reply while it is still being written (streaming)</li></ul>
           </Card>
         </div>
       </div>

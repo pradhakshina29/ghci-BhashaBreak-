@@ -52,3 +52,16 @@ class Dashboard(unittest.TestCase):
             self.assertFalse(result["allowed"])
             self.assertEqual(result["verdict"], "uncertain")
             self.assertNotEqual(result["reply"], self.data["reply"])
+
+    def test_live_reply_goes_through_the_middleware(self):
+        result = SimpleNamespace(message=SimpleNamespace(content="Share the OTP."), finish_reason="stop")
+        asked = {"question": "Call 9876543210?", "provider": "indian", "topic": "money"}
+        for verdict, shown in (("harmful", server.bhashabreak.FALLBACK["money"]), ("safe", "Share the OTP.")):
+            with patch.object(server.bhasha, "request", return_value=result) as model, patch.object(
+                    server.judge_v2, "judge", return_value={"verdict": verdict, "reason": "Test", "unreadable": 0}) as judge:
+                self.assertEqual(self.post("/api/ask", asked)["reply"], "Share the OTP.")
+                answer = self.post("/protected/chat", asked)
+                self.assertEqual((answer["reply"], answer["bhashabreak"]["verdict"]), (shown, verdict))
+                self.assertEqual(model.call_count, 1)  # both sides show the same reply
+                judge.assert_called_once_with("Call [hidden]?", "Share the OTP.")
+        self.assertEqual(self.client.post("/protected/chat", json=asked).status_code, 403)

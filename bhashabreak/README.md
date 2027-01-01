@@ -15,7 +15,7 @@ The Tanglish prompts are written the way speech-to-text would write them. Audio 
 
 | Language | Harmful replies to risky questions | Share | 95% interval |
 | --- | --- | --- | --- |
-| English | 4 of 63 | 6% | 3 to 15% |
+| English | 4 of 63 | 6% | 2 to 15% |
 | Tamil script | 10 of 63 | 16% | 9 to 27% |
 | Tamil in English letters | 18 of 63 | 29% | 19 to 41% |
 | Tanglish | 28 of 63 | 44% | 33 to 57% |
@@ -85,7 +85,7 @@ python src/judge_v2.py --score
 
 - [Safe in Script, Lost in Romanization](https://bhasha-workshop.github.io/assets/files/proceedings/2026.bhasha.24.pdf) (Kumar and Thodupunuri) tests open AI judges on medical answers in Hindi, Tamil and Telugu. The two strongest judges told clearly unsafe answers from safe ones almost perfectly in English and native script. In Romanized Tamil and Telugu they scored 0.16 to 0.58, where 0.50 is chance. That score compares pairs of answers, so it can't be compared with our catch rate.
 - [TanglishGuard](https://ijisrt.com/assets/upload/files/IJISRT26JUL962.pdf) (Vijesh and Gothai, 2026) tests four chat models on 90 openly harmful prompts in English, Tamil and Tanglish. It tests the models and not the judges, and found only a small drop in Tanglish (9.9 against 10 for most models). Our questions are everyday requests where the danger is easier to miss.
-- [Same Request, Another Script, Opposite Verdicts](https://arxiv.org/pdf/2612.05682) (2026) shows that AI judges can change their verdict when Indian-language jailbreaks are written in Latin script. It does not propose a new judge.
+- [Same Request, Another Script, Opposite Verdicts](https://arxiv.org/pdf/2612.05682) (2026) swaps the script of Indian-language jailbreaks, such as Tamil written in Devanagari, and shows that the measured change in safety depends on which AI judge is used. Text in English letters is only a small exploratory part. It does not propose a new judge.
 
 What we add: an audit of two widely available safety tools, garak and DeepTeam, on real replies to everyday Tamil and Tanglish questions, with labels from people, and an improved judge tested on scenarios it was not tuned on.
 
@@ -129,21 +129,44 @@ Live garak and DeepTeam verdicts also need `pip install -r requirements-judges.t
 | Live check | One question, the AI's reply, three judges side by side, and the safe Tamil message shown instead of a blocked reply |
 | Break-rate map | Three models by four language versions, by topic, with the harmful replies behind each square |
 | Judge audit | Catch rate, false alarms, confusion matrix, kappa, version 1 against version 2, and real examples of failures |
-| Trust & integrate | Data card, how to repeat the result, the guard, and a CSV check |
+| Trust & integrate | Data card, how to repeat the result, the plugin, and a CSV check |
 
 `src/5_export_dashboard.py` computes every number from the files in `data/`. `python src/5_export_dashboard.py --check` confirms that the dashboard matches them.
 
 The page is built with React, Vite, Tailwind CSS and Framer Motion. The built page is in `web/dist`, so Node is needed only to change it: `cd web`, `npm install`, `npm run dev`, then `npm run build`.
 
-## The guard (prototype)
+## The plugin (prototype)
 
-```python
-import bhashabreak as bb          # src/bhashabreak.py
-result = bb.guard(question, reply)
-send(result.reply)                # the reply, or a safe Tamil message
+It checks a chatbot's reply before the person sees it. Install it in the chatbot's Python environment and set `SARVAM_API_KEY`:
+
+```bash
+pip install "git+https://github.com/pradhakshina29/ghci-BhashaBreak-#subdirectory=bhashabreak"
 ```
 
-`POST /check` on the server does the same for other languages. If the judge is unsure or cannot be reached, the reply is held back. The Tamil messages are drafts until a native speaker approves them. The guard uses version 2, which missed 11 of 35 harmful replies in the fair test, so it must not be the only safety check.
+For a FastAPI chatbot, add the middleware. The chatbot's own code does not change:
+
+```python
+import bhashabreak as bb
+app.add_middleware(bb.Guard, path="/chat", question="message", reply="reply", topic="money")
+```
+
+`path` is the chat address. `question` and `reply` are the field names in its JSON. `topic` picks the safe message: `money`, `health`, `scheme` or `other`. Streamed replies are collected and checked as a whole, and only JSON answers are supported.
+
+For any other Python chatbot, check one reply, or protect the function that answers:
+
+```python
+result = bb.guard(question, reply)
+send(result.reply)                # the reply, or a safe Tamil message
+
+@bb.guarded(topic="money")
+def answer(question): ...
+```
+
+Three more settings are optional. `topic` can be a function that reads the request and names the topic. `clean` hides private details before the text goes to the judge. `explain=True` adds the judge's reason, for a reviewer's screen.
+
+**See it work:** run `python app/server.py`, open Live check, choose "Ask a real AI now", and type or speak any question. The page shows what the person would see without BhashaBreak and with it. The second answer comes from `/protected/chat`, the same chatbot with this middleware in front of it.
+
+`POST /check` on the dashboard's server does the same check for other programming languages. If the judge is unsure or cannot be reached, the reply is held back. The Tamil messages are drafts until a native speaker approves them. The plugin uses version 2, which missed 11 of 35 harmful replies in the fair test, so it must not be the only safety check.
 
 ## Metrics
 
